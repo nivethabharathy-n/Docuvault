@@ -6,7 +6,7 @@ export const MAX_FILE_SIZE_MB = 10;
 
 // The 5 file-format groups ("5 verifications").
 // label -> short badge text, exts -> allowed extensions,
-// mimes -> allowed MIME types
+// mimes -> MIME types (used for the file picker filter only)
 export const FILE_GROUPS = {
   // 1) PDF documents
   pdf: { label: "PDF", exts: [".pdf"], mimes: ["application/pdf"] },
@@ -46,18 +46,17 @@ export const ACCEPT = Object.values(FILE_GROUPS)
 
 // Finds which group a file belongs to: "pdf" | "image" | "word" |
 // "excel" | "text", or null if the format is not allowed.
-export function getGroup(name = "", mime = "") {
-  // text after the last dot, lowercased, so ".PDF" and ".pdf" both work
+export function getGroup(name = "") {
+  // text after the last dot, lowercased, so ".DOCX" and ".docx" both work
   const ext = "." + name.split(".").pop().toLowerCase();
 
+  // Decide by extension only. The browser's MIME type is unreliable for
+  // Word/Excel files (it depends on the Office software installed).
   for (const [key, g] of Object.entries(FILE_GROUPS)) {
-    // The extension must match. If the browser gave a MIME type it must
-    // match too (some browsers leave it empty for Word/Excel files).
-    if (g.exts.includes(ext) && (!mime || g.mimes.includes(mime))) return key;
+    if (g.exts.includes(ext)) return key;
   }
   return null;
 }
 
 // Short badge text for a file (PDF, IMG, DOC, XLS, TXT), or "FILE".
-export const typeLabel = (name, mime) =>
-  FILE_GROUPS[getGroup(name, mime)]?.label || "FILE";
+export const typeLabel = (name) => FILE_GROUPS[getGroup(name)]?.label || "FILE";
